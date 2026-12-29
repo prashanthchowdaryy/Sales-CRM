@@ -16,7 +16,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
   const { m } = await searchParams;
   return (
     <main className="panel mx-auto mt-16 max-w-sm space-y-4 !p-6">
-      <h1>GTM Desk</h1><p className="text-slate-500">Your entire GTM workflow in one workspace.</p>
+      <img src="/icon.svg" alt="" width={56} height={56} /><h1>GTM Desk</h1><p className="text-slate-500">Your entire GTM workflow in one workspace.</p>
       {m && <p role="alert" className="text-sm text-orange-700">{m}</p>}
       <form action={auth} className="space-y-3">
         <label className="block text-sm">Email<input name="email" type="email" required /></label>

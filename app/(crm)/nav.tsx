@@ -14,7 +14,7 @@ export default function Nav({ signOut }: { signOut: () => Promise<void> }) {
     <>
       <div className="sticky top-0 z-30 rounded-t-[2rem] bg-[var(--navy)] text-white max-md:rounded-none">
         <nav aria-label="Main" className="flex items-center gap-2 px-6 py-3">
-          <strong className="mr-auto text-xl">gtm desk</strong>
+          <Link href="/dashboard" className="mr-auto flex items-center gap-2 text-xl font-bold"><img src="/icon.svg" alt="" width={32} height={32} />gtm desk</Link>
           <div className="hidden items-center gap-1 md:flex">
             {main.map(([label, href, Icon]) => <Link key={href} href={href} className={`flex min-h-11 items-center gap-2 rounded-full px-4 ${path === href ? "bg-[var(--lime)] font-semibold text-black" : "text-slate-300 hover:bg-white/10"}`}><Icon size={16} aria-hidden />{label}</Link>)}
             {toggle}

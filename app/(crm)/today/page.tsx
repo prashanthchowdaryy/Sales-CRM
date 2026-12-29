@@ -42,7 +42,8 @@ export default async function Today({ searchParams }: { searchParams: Promise<{ 
   const all: any[] = [...(due.data ?? []).sort((a, b) => rank(a) - rank(b)).map((r) => ({ ...r, why: rank(r) ? "Due today" : "Overdue" })),
     ...(links.data ?? []).filter((r) => !called.has(id(r))).map((r) => ({ ...r, why: "Fresh prospect" }))];
   const queue: any[] = [];
-  for (const r of all) if (!queue.some((q) => id(q) === id(r)) && (await sb.rpc("is_blocked", { p_contact: r.contact_id, p_campaign: r.campaign_id })).data === false) queue.push(r);
+  const flags = await Promise.all(all.map((r) => sb.rpc("is_blocked", { p_contact: r.contact_id, p_campaign: r.campaign_id })));
+  all.forEach((r, k) => { if (flags[k].data === false && !queue.some((q) => id(q) === id(r))) queue.push(r); });
   const n = queue.length ? (Number(i) || 0) % queue.length : 0, item = queue[n];
   const c: any = item && (await sb.from("contacts").select("full_name,title,phone,companies(name)").eq("id", item.contact_id).single()).data;
   return (

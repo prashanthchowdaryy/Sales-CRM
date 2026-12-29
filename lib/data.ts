@@ -7,11 +7,11 @@ export async function workspaceId() {
 export async function refOptions(fields: Field[]) {
   const sb = await db();
   const out: Record<string, { id: string; label: string }[]> = {};
-  for (const [col, , type] of fields) if (type.startsWith("ref:")) {
+  await Promise.all(fields.filter((f) => f[2].startsWith("ref:")).map(async ([col, , type]) => {
     const t = type.slice(4);
     const { data } = await sb.from(t).select(`id,label:${nameCol[t]}`).order(nameCol[t]).limit(1000);
     out[col] = (data ?? []) as unknown as { id: string; label: string }[];
-  }
+  }));
   return out;
 }
 export function parseCsv(s: string) {
