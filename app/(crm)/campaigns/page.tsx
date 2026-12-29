@@ -11,7 +11,7 @@ async function create(form: FormData) {
     await sb.from("campaigns").insert({ workspace_id: m?.workspace_id, name: text("name"), client_name: text("client_name"), product: text("product"), geography: text("geography"),
       icp: { industries: text("industries"), employees: text("employees"), titles: text("titles") } });
   if (error) redirect("/campaigns?m=" + encodeURIComponent(error.message));
-  revalidatePath("/campaigns");
+  revalidatePath("/", "layout");
   redirect("/campaigns");
 }
 const fields = [["name", "Campaign name"], ["client_name", "Client"], ["product", "Product or service"], ["geography", "Target geography"], ["industries", "Target industries"], ["employees", "Employee range"], ["titles", "Buyer job titles"]];

@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { db } from "@/lib/supabase";
-import { refOptions, workspaceId } from "@/lib/data";
+import { workspaceId } from "@/lib/data";
+import RefSelect from "../ref-select";
 
 const say = (m: string): never => redirect("/analyse?m=" + encodeURIComponent(m));
 async function openai(path: string, body: BodyInit, json = false) {
@@ -24,18 +25,17 @@ async function analyse(form: FormData) {
 }
 export default async function Analyse({ searchParams }: { searchParams: Promise<{ m?: string }> }) {
   const { m } = await searchParams;
-  const refs = await refOptions([["contact_id", "", "ref:contacts"], ["campaign_id", "", "ref:campaigns"]]);
-  const { data } = await (await db()).from("activities").select("*").eq("type", "call_analysis").order("occurred_at", { ascending: false }).limit(10);
+  const { data } = await (await db()).from("activities").select("*,contacts(full_name)").eq("type", "call_analysis").order("occurred_at", { ascending: false }).limit(10);
   return (
     <div className="max-w-2xl space-y-4">
       <h1>Call analysis</h1>{m && <p role="status">{m}</p>}
       <form action={analyse} className="panel space-y-3">
-        {(["contact_id", "campaign_id"] as const).map((k) => <select key={k} name={k} required aria-label={k === "contact_id" ? "Contact" : "Campaign"}>{refs[k].map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}</select>)}
+        {(["contact_id", "campaign_id"] as const).map((k) => <RefSelect key={k} name={k} table={k === "contact_id" ? "contacts" : "campaigns"} placeholder={k === "contact_id" ? "Contact" : "Campaign"} required />)}
         <input type="file" name="audio" accept="audio/*" required />
         <label className="flex gap-2"><input type="checkbox" name="consent" required className="!w-5" />I have consent to record, and the client’s rules allow sending it to OpenAI.</label>
         <button>Analyse recording</button>
       </form>
-      {data?.map((a) => <details key={a.id} className="panel"><summary>{refs.contact_id.find((o) => o.id === a.contact_id)?.label}, {new Date(a.occurred_at).toLocaleDateString("en-IN")}</summary><p className="mt-2 whitespace-pre-wrap">{a.summary}</p></details>)}
+      {data?.map((a) => <details key={a.id} className="panel"><summary>{(a as any).contacts?.full_name}, {new Date(a.occurred_at).toLocaleDateString("en-IN")}</summary><p className="mt-2 whitespace-pre-wrap">{a.summary}</p></details>)}
     </div>
   );
 }

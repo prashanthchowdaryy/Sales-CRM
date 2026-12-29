@@ -2,14 +2,13 @@ import { db } from "@/lib/supabase";
 import Draft from "./draft";
 export default async function Drafts({ searchParams }: { searchParams: Promise<{ t?: string }> }) {
   const { t } = await searchParams, sb = await db();
-  const { data: templates } = await sb.from("templates").select("*");
+  const { data: templates } = await sb.from("templates").select("*").order("name");
   const tpl = templates?.find((x) => x.id === t);
   const drafts: { id: string; to: string; subject: string; body: string }[] = [];
   if (tpl) {
-    const { data } = await sb.from("contact_campaigns").select("stage,contacts(id,full_name,title,email,companies(name))").eq("campaign_id", tpl.campaign_id).neq("stage", "disqualified").limit(100);
-    for (const { contacts: c } of (data ?? []) as any[]) {
-      if (!c.email || (await sb.rpc("is_blocked", { p_contact: c.id, p_campaign: tpl.campaign_id })).data !== false) continue;
-      const v: Record<string, string> = { first_name: c.full_name.split(" ")[0], company: c.companies?.name ?? "", title: c.title ?? "your role" };
+    const { data } = await sb.rpc("draft_contacts", { p_campaign: tpl.campaign_id });
+    for (const c of (data ?? []) as any[]) {
+      const v: Record<string, string> = { first_name: c.full_name.split(" ")[0], company: c.company ?? "", title: c.title ?? "your role" };
       const fill = (s: string) => s.replace(/\{(first_name|company|title)\}/g, (_, k) => v[k]);
       drafts.push({ id: c.id, to: c.email, subject: fill(tpl.subject), body: fill(tpl.body) });
     }

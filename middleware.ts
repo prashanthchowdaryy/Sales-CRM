@@ -17,4 +17,4 @@ export async function middleware(req: NextRequest) {
   if (!user && req.nextUrl.pathname !== "/login") return NextResponse.redirect(new URL("/login", req.url));
   return res;
 }
-export const config = { matcher: ["/((?!_next|favicon.ico|icon.svg).*)"] };
+export const config = { matcher: [{ source: "/((?!_next|favicon.ico|icon.svg).*)", missing: [{ type: "header", key: "next-router-prefetch" }] }] };
